@@ -122,6 +122,33 @@ poetry run poe docs    # mkdocs build sem erros
 
 Checklist completo na seção 8 da skill: `poetry.lock` atualizado, nenhum segredo e nenhum arquivo gerado no commit.
 
+### 10. Pre-commit (verificação local)
+
+Os hooks de `.pre-commit-config.yaml` pegam problemas antes do commit. Ative-os uma vez depois de clonar:
+
+```bash
+poetry run pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+| Quando | Hooks |
+| --- | --- |
+| A cada commit | espaços no fim da linha, quebra de linha final, sintaxe YAML/TOML, arquivos grandes, chaves privadas, `ruff check --fix` e `ruff format` |
+| A cada push | `pytest` (cobertura mínima de 50%) |
+
+Para rodar em todos os arquivos: `poetry run pre-commit run --all-files`. Os hooks de Ruff e pytest rodam via `poetry run`, então usam as versões do `poetry.lock`.
+
+### 11. Integração contínua (GitHub Actions)
+
+O workflow `.github/workflows/ci.yml` roda em push e pull request para `main` e `dev`, com um único job em `ubuntu-latest`:
+
+1. Instala o Python de `.python-version` e o Poetry (com cache pelo hash do `poetry.lock`).
+2. `poetry install`.
+3. `ruff check .` e `ruff format . --check`.
+4. `pytest`, que falha se a cobertura ficar abaixo de 50%.
+5. `mkdocs build --strict`, que falha também com avisos na documentação.
+
+Execuções antigas da mesma branch são canceladas. O CI repete as verificações do pre-commit, então um commit com `--no-verify` ainda é barrado no pull request.
+
 ## Documentação
 
 ```bash
