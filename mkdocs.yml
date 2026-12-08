@@ -3,6 +3,7 @@ site_description: Documentação do projeto f1 – dashboard de Fórmula 1 com S
 site_author: EliasPira
 docs_dir: docs
 use_directory_urls: true
+repo_url: https://github.com/EliasPira/F1
 
 theme:
   name: material
