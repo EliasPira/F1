@@ -1,0 +1,57 @@
+[project]
+name = "f1"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "EliasPira",email = "elias.acosta.sp@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13.17"
+dependencies = [
+    "streamlit (>=1.68.0,<2.0.0)",
+    "pandas (>=3.1.2,<4.0.0)",
+    "requests (>=2.34.2,<3.0.0)",
+    "plotly (>=7.2.0,<8.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "f1", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "ruff (>=0.17.6,<0.18.0)",
+    "poethepoet (>=0.49.0,<0.50.0)"
+]
+docs = [
+    "mkdocs-material (>=9.8.2,<10.0.0)"
+]
+
+[tool.ruff]
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--cov=f1 --cov-report=term-missing --cov-fail-under=50"
+
+[tool.poe.tasks]
+test = "pytest"
+cov-html = "pytest --cov-report=html"
+lint = "ruff check ."
+format-check = "ruff format . --check"
+docs = "mkdocs build"
+check = ["lint", "format-check", "test"]
+docs-serve = "mkdocs serve"
