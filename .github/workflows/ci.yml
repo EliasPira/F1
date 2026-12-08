@@ -48,3 +48,27 @@ jobs:
 
       - name: Build da documentação
         run: poetry run mkdocs build --strict
+
+  deploy-docs:
+    name: Publicar documentação
+    needs: qualidade
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # necessário para publicar na branch gh-pages
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Instalar Poetry
+        run: pipx install poetry
+
+      - name: Instalar dependências
+        run: poetry install --no-interaction
+
+      - name: Publicar no GitHub Pages
+        run: poetry run mkdocs gh-deploy --force --strict
